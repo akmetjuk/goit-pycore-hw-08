@@ -68,7 +68,7 @@ def add_sample_contacts(book: abook.AddressBook):
 if __name__ == "__main__":
     current_dir = pathlib.Path(__file__).parent
     adressbook_path: str = str(current_dir / "myassistant" / "addressbook.pkl")
-
+    isNeedtoUpdate: bool = False
     print(f"Trying to load address book from file {adressbook_path}...")
     # Створення нової адресної книги
     book: abook.AddressBook = abook.AddressBook.load_data(adressbook_path)
@@ -77,6 +77,7 @@ if __name__ == "__main__":
     if not book.isloaded:
         print("Address book is empty. Adding sample contacts...")
         add_sample_contacts(book)
+        isNeedtoUpdate = True
 
     records: list[abook.Record] = book.get_upcoming_birthdays()
     if not records:
@@ -90,7 +91,8 @@ if __name__ == "__main__":
         book.delete("Jane")
 
     # Збереження адресної книги
-    book.save_data(adressbook_path)
+    if isNeedtoUpdate:
+        book.save_data(adressbook_path)
 
     print("\n--- Running Assistant Bot ---\n")
     assistant = MPA.main()
